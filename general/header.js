@@ -6,10 +6,12 @@
 	const headerHTML = `
 		<header class="site-header">
 			<nav class="nav-links">
-				<a href="${rootPrefix || "/"}">Savannah Balistreri<br>Gameplay Programmer and Technical Producer</a>
+				<a href="${rootPrefix || "/"}">
+					<span class="my-name">Savannah Balistreri</span><br>
+					Gameplay Programmer and Technical Producer
+				</a>
 			</nav>
 			<nav class="nav-links">
-				<a href="${rootPrefix || "/"}">Home</a>
 				<a href="${rootPrefix}projects">Projects</a>
 				<a href="${rootPrefix}about">About Me</a>
 			</nav>
