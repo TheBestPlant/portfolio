@@ -5,9 +5,9 @@
 
 	const headerHTML = `
 		<header class="site-header">
-			<a class="site-title">
-				Savannah Balistreri <br> Gameplay Programmer and Technical Producer
-			</a>
+			<nav class="nav-links">
+				<a href="${rootPrefix || "/"}">Savannah Balistreri<br>Gameplay Programmer and Technical Producer</a>
+			</nav>
 			<nav class="nav-links">
 				<a href="${rootPrefix || "/"}">Home</a>
 				<a href="${rootPrefix}projects">Projects</a>
