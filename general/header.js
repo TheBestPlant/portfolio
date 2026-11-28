@@ -5,7 +5,7 @@
 
 	const headerHTML = `
 		<header class="site-header">
-			<a href="${rootPrefix || "/"}" class="site-title">
+			<a class="site-title">
 				Savannah Balistreri <br> Gameplay Programmer and Technical Producer
 			</a>
 			<nav class="nav-links">
