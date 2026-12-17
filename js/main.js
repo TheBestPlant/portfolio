@@ -19,6 +19,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (codeDisplay) {
 
         function loadCodeFile(path) {
+            if (!path) return;
+
             fetch(path)
                 .then(response => {
                     if (!response.ok) {
@@ -28,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 })
                 .then(text => {
                     codeDisplay.textContent = text;
-                    if (typeof Prism !== 'undefined') {
+                    if (typeof Prism !== "undefined") {
                         Prism.highlightElement(codeDisplay);
                     }
                 })
@@ -151,38 +153,69 @@ document.addEventListener("DOMContentLoaded", () => {
                 ]
             };
 
-            document.querySelectorAll("[data-folder]").forEach(folderButton => {
-                folderButton.addEventListener("click", () => {
-                    setActiveButton(folderButton, "[data-folder]");
+            const autoFilePath = codeDisplay.dataset.autoFile;
+            const autoFolderKey = codeDisplay.dataset.autoFolder;
+            const autoFileIndex = parseInt(codeDisplay.dataset.autoIndex || "0", 10);
 
-                    const folderKey = folderButton.dataset.folder;
-                    const files = fileMap[folderKey] || [];
+            if (autoFilePath) {
+                loadCodeFile(autoFilePath);
+            } else if (autoFolderKey && fileMap[autoFolderKey] && fileMap[autoFolderKey][autoFileIndex]) {
+                loadCodeFile(fileMap[autoFolderKey][autoFileIndex].path);
+            }
 
-                    fileButtonsContainer.innerHTML = "";
-
-                    files.forEach((file, index) => {
-                        const btn = document.createElement("button");
-                        btn.className = "top-button";
-                        btn.textContent = file.name;
-
-                        btn.addEventListener("click", () => {
-                            setActiveButton(btn, "#file-buttons .top-button");
-                            loadCodeFile(file.path);
-                        });
-
-                        fileButtonsContainer.appendChild(btn);
-
-                        if (index === 0) {
-                            btn.classList.add("active");
-                            loadCodeFile(file.path);
-                        }
+            // 2. Existing static [data-file] button mode
+            const fileButtons = document.querySelectorAll("[data-file]");
+            if (fileButtons.length > 0) {
+                fileButtons.forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        setActiveButton(btn, "[data-file]");
+                        loadCodeFile(btn.dataset.file);
                     });
                 });
-            });
 
-            const firstFolderButton = document.querySelector("[data-folder]");
-            if (firstFolderButton) {
-                firstFolderButton.click();
+                if (!autoFilePath && !autoFolderKey) {
+                    fileButtons[0].classList.add("active");
+                    loadCodeFile(fileButtons[0].dataset.file);
+                }
+            }
+
+            // 3. Existing dynamic [data-folder] + #file-buttons mode
+            const fileButtonsContainer = document.getElementById("file-buttons");
+            const folderButtons = document.querySelectorAll("[data-folder]");
+
+            if (fileButtonsContainer && folderButtons.length > 0) {
+                folderButtons.forEach(folderButton => {
+                    folderButton.addEventListener("click", () => {
+                        setActiveButton(folderButton, "[data-folder]");
+
+                        const folderKey = folderButton.dataset.folder;
+                        const files = fileMap[folderKey] || [];
+
+                        fileButtonsContainer.innerHTML = "";
+
+                        files.forEach((file, index) => {
+                            const btn = document.createElement("button");
+                            btn.className = "top-button";
+                            btn.textContent = file.name;
+
+                            btn.addEventListener("click", () => {
+                                setActiveButton(btn, "#file-buttons .top-button");
+                                loadCodeFile(file.path);
+                            });
+
+                            fileButtonsContainer.appendChild(btn);
+
+                            if (index === 0) {
+                                btn.classList.add("active");
+                                loadCodeFile(file.path);
+                            }
+                        });
+                    });
+                });
+
+                if (!autoFilePath && !autoFolderKey && fileButtons.length === 0) {
+                    folderButtons[0].click();
+                }
             }
         }
     }
