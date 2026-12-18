@@ -23,64 +23,66 @@ document.addEventListener("DOMContentLoaded", () => {
     // =========================
     // CODE VIEWER SYSTEM
     // =========================
-    const codeDisplay = document.getElementById("code-display");
-
-    if (codeDisplay) {
-        const defaultCodeText = codeDisplay.textContent;
-        const hasStaticDefault =
-            codeDisplay.dataset.defaultCode === "true" ||
-            (defaultCodeText && defaultCodeText.trim().length > 0);
-
-        function highlightCode(element) {
-            if (typeof Prism !== "undefined") {
-                Prism.highlightElement(element);
-            }
+    function highlightCode(element) {
+        if (typeof Prism !== "undefined") {
+            Prism.highlightElement(element);
         }
+    }
 
-        function loadCodeFile(path) {
-            const resolvedPath = resolveAssetPath(path);
-            codeDisplay.textContent = "Loading code...";
+    function loadCodeIntoElement(element, path) {
+        const resolvedPath = typeof resolveAssetPath === "function"
+            ? resolveAssetPath(path)
+            : path;
+        element.textContent = "Loading code...";
 
-            fetch(resolvedPath)
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error(`Could not load ${resolvedPath} (HTTP ${response.status})`);
-                    }
-                    return response.text();
-                })
-                .then(text => {
-                    codeDisplay.textContent = text;
-                    highlightCode(codeDisplay);
-                })
-                .catch(error => {
-                    codeDisplay.textContent = error.message;
-                });
-        }
-
-        function setActiveButton(activeButton, buttonGroupSelector) {
-            document.querySelectorAll(buttonGroupSelector).forEach(btn => {
-                btn.classList.remove("active");
+        fetch(resolvedPath)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Could not load ${resolvedPath} (HTTP ${response.status})`);
+                }
+                return response.text();
+            })
+            .then(text => {
+                element.textContent = text;
+                highlightCode(element);
+            })
+            .catch(error => {
+                element.textContent = error.message;
             });
-            if (activeButton) {
-                activeButton.classList.add("active");
-            }
-        }
+    }
 
-        const fileButtons = document.querySelectorAll("[data-file]");
-        const fileButtonsContainer = document.getElementById("file-buttons");
-        const folderButtons = document.querySelectorAll("[data-folder]");
-        const hasPickerControls =
-            fileButtons.length > 0 || Boolean(fileButtonsContainer) || folderButtons.length > 0;
+    function setActiveButton(activeButton, buttonGroupSelector) {
+        document.querySelectorAll(buttonGroupSelector).forEach(btn => {
+            btn.classList.remove("active");
+        });
+        if (activeButton) {
+            activeButton.classList.add("active");
+        }
+    }
+
+    const fileButtons = document.querySelectorAll("[data-file]");
+    const fileButtonsContainer = document.getElementById("file-buttons");
+    const folderButtons = document.querySelectorAll("[data-folder]");
+    const hasPickerControls =
+        fileButtons.length > 0 || Boolean(fileButtonsContainer) || folderButtons.length > 0;
+
+    const singleCodeDisplay = document.getElementById("code-display");
+
+    if (hasPickerControls && singleCodeDisplay) {
+        const defaultCodeText = singleCodeDisplay.textContent;
+        const hasStaticDefault =
+            singleCodeDisplay.dataset.defaultCode === "true" ||
+            (defaultCodeText && defaultCodeText.trim().length > 0);
 
         if (fileButtons.length > 0) {
             fileButtons.forEach(btn => {
                 btn.addEventListener("click", () => {
                     setActiveButton(btn, "[data-file]");
-                    loadCodeFile(btn.dataset.file);
+                    loadCodeIntoElement(singleCodeDisplay, btn.dataset.file);
                 });
             });
             fileButtons[0].classList.add("active");
-            loadCodeFile(fileButtons[0].dataset.file);
+            loadCodeIntoElement(singleCodeDisplay, fileButtons[0].dataset.file);
         }
 
         if (fileButtonsContainer) {
@@ -186,11 +188,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     fileButtonsContainer.innerHTML = "";
 
                     if (files.length === 0) {
-                        codeDisplay.textContent = hasStaticDefault
+                        singleCodeDisplay.textContent = hasStaticDefault
                             ? defaultCodeText
                             : "No files found for this category.";
                         if (hasStaticDefault) {
-                            highlightCode(codeDisplay);
+                            highlightCode(singleCodeDisplay);
                         }
                         return;
                     }
@@ -203,14 +205,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
                         btn.addEventListener("click", () => {
                             setActiveButton(btn, "#file-buttons .top-button");
-                            loadCodeFile(file.path);
+                            loadCodeIntoElement(singleCodeDisplay, file.path);
                         });
 
                         fileButtonsContainer.appendChild(btn);
 
                         if (index === 0) {
                             btn.classList.add("active");
-                            loadCodeFile(file.path);
+                            loadCodeIntoElement(singleCodeDisplay, file.path);
                         }
                     });
                 });
@@ -220,15 +222,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 folderButtons[0].click();
             }
         }
+    } else if (!hasPickerControls) {
+        // No picker buttons on the page: display all code blocks with data-code-file
+        document.querySelectorAll("code[data-code-file]").forEach(codeEl => {
+            loadCodeIntoElement(codeEl, codeEl.dataset.codeFile);
+        });
 
-        // Fallback when there are no picker buttons on the page
-        if (!hasPickerControls) {
-            if (codeDisplay.dataset.codeFile) {
-                loadCodeFile(codeDisplay.dataset.codeFile);
-            } else if (hasStaticDefault) {
-                highlightCode(codeDisplay);
+        // Also highlight any inline static code blocks not using data-code-file
+        document.querySelectorAll("pre code:not([data-code-file])").forEach(codeEl => {
+            if (codeEl.textContent.trim().length > 0) {
+                highlightCode(codeEl);
             }
-        }
+        });
     }
 
     // =========================
