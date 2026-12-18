@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
     // Set to "/your-repo-name/" on GitHub Pages project sites, or "/" on custom/user sites
-    const SITE_BASE = "/portfolio/";
+    const SITE_BASE = "/";
 
     function normalizeBase(base) {
         if (!base) return "/";
