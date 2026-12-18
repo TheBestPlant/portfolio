@@ -1,14 +1,38 @@
 document.addEventListener("DOMContentLoaded", () => {
+    // Set to "/your-repo-name/" on GitHub Pages project sites, or "/" on custom/user sites
+    const SITE_BASE = "/portfolio/";
+
+    function normalizeBase(base) {
+        if (!base) return "/";
+        const withLeading = base.startsWith("/") ? base : `/${base}`;
+        return withLeading.endsWith("/") ? withLeading : `${withLeading}/`;
+    }
+
+    const baseUrl = normalizeBase(SITE_BASE);
+
+    function resolveAssetPath(path) {
+        if (!path) return "";
+        if (path.startsWith("http://") || path.startsWith("https://")) {
+            return path;
+        }
+        const cleaned = path.replace(/^(\.\.\/)+/, "").replace(/^\/+/, "");
+        return `${baseUrl}${cleaned}`;
+    }
+
+    function getLanguageClass(filePath) {
+        const lower = (filePath || "").toLowerCase();
+        if (lower.endsWith(".cpp") || lower.endsWith(".cc") || lower.endsWith(".cxx") || lower.endsWith(".h") || lower.endsWith(".hpp")) {
+            return "language-cpp";
+        }
+        return "language-csharp";
+    }
 
     // =========================
     // PROJECT GRID
     // =========================
     const grid = document.querySelector(".projects-grid");
-    if (grid) {
-        const projectCount = grid.children.length;
-        if (projectCount % 2 === 1) {
-            grid.classList.add("odd-count");
-        }
+    if (grid && grid.children.length % 2 === 1) {
+        grid.classList.add("odd-count");
     }
 
     // =========================
@@ -17,23 +41,44 @@ document.addEventListener("DOMContentLoaded", () => {
     const codeDisplay = document.getElementById("code-display");
 
     if (codeDisplay) {
+        const targetCodeEl = codeDisplay.tagName === "CODE"
+            ? codeDisplay
+            : codeDisplay.querySelector("code") || codeDisplay;
+
+        function setCodeLanguage(filePath) {
+            const langClass = getLanguageClass(filePath);
+            targetCodeEl.classList.remove("language-csharp", "language-cpp", "language-cs");
+            targetCodeEl.classList.add(langClass);
+            if (codeDisplay !== targetCodeEl) {
+                codeDisplay.classList.remove("language-csharp", "language-cpp", "language-cs");
+                codeDisplay.classList.add(langClass);
+            }
+        }
+
+        function highlightCode() {
+            if (typeof Prism !== "undefined" && typeof Prism.highlightElement === "function") {
+                Prism.highlightElement(targetCodeEl);
+            }
+        }
 
         function loadCodeFile(path) {
-            fetch(path)
+            const resolvedPath = resolveAssetPath(path);
+            setCodeLanguage(path);
+            targetCodeEl.textContent = "Loading code...";
+
+            fetch(resolvedPath)
                 .then(response => {
                     if (!response.ok) {
-                        throw new Error(`Could not load ${path}`);
+                        throw new Error(`Could not load ${resolvedPath} (HTTP ${response.status})`);
                     }
                     return response.text();
                 })
                 .then(text => {
-                    codeDisplay.textContent = text;
-                    if (typeof Prism !== 'undefined') {
-                        Prism.highlightElement(codeDisplay);
-                    }
+                    targetCodeEl.textContent = text;
+                    highlightCode();
                 })
                 .catch(error => {
-                    codeDisplay.textContent = error.message;
+                    targetCodeEl.textContent = error.message;
                 });
         }
 
@@ -41,7 +86,9 @@ document.addEventListener("DOMContentLoaded", () => {
             document.querySelectorAll(buttonGroupSelector).forEach(btn => {
                 btn.classList.remove("active");
             });
-            activeButton.classList.add("active");
+            if (activeButton) {
+                activeButton.classList.add("active");
+            }
         }
 
         const fileButtons = document.querySelectorAll("[data-file]");
@@ -160,8 +207,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     fileButtonsContainer.innerHTML = "";
 
+                    if (files.length === 0) {
+                        targetCodeEl.textContent = "No files found for this category.";
+                        return;
+                    }
+
                     files.forEach((file, index) => {
                         const btn = document.createElement("button");
+                        btn.type = "button";
                         btn.className = "top-button";
                         btn.textContent = file.name;
 
@@ -211,62 +264,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
         blueprintButtons[0].click();
     }
-});
 
-// =========================
-// FULLSCREEN MODAL
-// =========================
-const modal = document.getElementById("imageModal");
-const modalImg = document.getElementById("modalImage");
-const images = document.querySelectorAll(".blueprint-image");
-const closeBtn = document.querySelector(".close-modal");
+    // =========================
+    // FULLSCREEN MODAL
+    // =========================
+    const modal = document.getElementById("imageModal");
+    const modalImg = document.getElementById("modalImage");
+    const images = document.querySelectorAll(".blueprint-image");
+    const closeBtn = document.querySelector(".close-modal");
 
-if (modal && modalImg && images.length > 0 && closeBtn) {
-    images.forEach(img => {
-        img.addEventListener("click", () => {
-            modal.style.display = "block";
-            modalImg.src = img.src;
+    if (modal && modalImg && images.length > 0 && closeBtn) {
+        images.forEach(img => {
+            img.addEventListener("click", () => {
+                modal.style.display = "block";
+                modalImg.src = img.src;
+            });
         });
-    });
 
-    closeBtn.addEventListener("click", () => {
-        modal.style.display = "none";
-    });
-
-    modal.addEventListener("click", (e) => {
-        if (e.target === modal) {
+        closeBtn.addEventListener("click", () => {
             modal.style.display = "none";
-        }
-    });
+        });
 
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-            modal.style.display = "none";
-        }
-    });
-}
+        modal.addEventListener("click", (e) => {
+            if (e.target === modal) {
+                modal.style.display = "none";
+            }
+        });
 
-// =========================
-// VIDEO CAROUSEL
-// =========================
-const slides = document.querySelectorAll('.carousel-slide');
-const nextBtn = document.getElementById('nextBtn');
-const prevBtn = document.getElementById('prevBtn');
-let currentIndex = 0;
-
-if (slides.length > 0 && nextBtn && prevBtn) {
-    function changeSlide(direction) {
-        slides[currentIndex].classList.remove('active');
-
-        if (direction === 'next') {
-            currentIndex = (currentIndex + 1) % slides.length;
-        } else if (direction === 'prev') {
-            currentIndex = (currentIndex - 1 + slides.length) % slides.length;
-        }
-
-        slides[currentIndex].classList.add('active');
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                modal.style.display = "none";
+            }
+        });
     }
-
-    nextBtn.addEventListener('click', () => changeSlide('next'));
-    prevBtn.addEventListener('click', () => changeSlide('prev'));
-}
+});
