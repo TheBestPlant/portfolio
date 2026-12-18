@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const SITE_BASE = "/portfolio/";
+    const SITE_BASE = "/";
 
     function resolveAssetPath(path) {
         if (!path) return "";
