@@ -36,12 +36,14 @@
         </div>
     </div>
 
+    <br/>
+
     <!-- Animal Abilities -->
 
     <section class="blueprint-item active" id="animal-abilities">
         <h2>Animal Abilities and the Gameplay Ability System</h2>
 
-        <p>In order to set up our Rhino, first, we needed to add the Gameplay Ability Sytem, or GAS, to our project. I started with our player attribute set.</p>
+        <p>In order to set up our Animal Abilities, first, we needed to add the Gameplay Ability Sytem, or GAS, to our project. I started with our player attribute set.</p>
 
         <h3>PlayerAttributeSet.h</h3>
         <pre><code class="language-cpp" data-code-file="../../assets/code/animalabductioncode/playerattributeset.h"></code></pre>
@@ -62,9 +64,66 @@
         <pre><code class="language-cpp" data-code-file="../../assets/code/animalabductioncode/playercharacter.h"></code></pre>
         <h3>PlayerCharacter.cpp</h3>
         <pre><code class="language-cpp" data-code-file="../../assets/code/animalabductioncode/playercharacter.cpp"></code></pre>
-
-        
+        <p>This gave us the ability to have health, which would then be accessed and utilized by our AI programmer.</p>
+        <br/>
+        <p>Now, I was able to move onto the rhino. Utilizing assets from the FAB store as well as our old character model (a cylinder), I put together this blueprint as a child of PlayerCharacter:</p>
+        <img src="../../assets/photos/blueprints/animalabduction/rhinoviewport.png" 
+            alt="rhino viewport"
+            class="blueprint-image">
+        <p>First, the rhino needed to move. Using the code from the preexisting player character, I made the rhino move around, but added some nodes to make the rhino rotate slower.</p>
+        <img src="../../assets/photos/blueprints/animalabduction/moverhino.png" 
+            alt="rhino movement"
+            class="blueprint-image">
+        <img src="../../assets/photos/blueprints/animalabduction/rhinomoveandrotate.png" 
+            alt="rhino move and rotate function"
+            class="blueprint-image">
+        <p>Also, the rhino needed camera controls. I added those here:</p>
+        <img src="../../assets/photos/blueprints/animalabduction/rhinocamera.png" 
+            alt="rhino camera"
+            class="blueprint-image">
+        <p>Next, the rhino needed to be able to "rush" and move fast. I added that functionality below:</p>
+        <img src="../../assets/photos/blueprints/animalabduction/rhinorush.png" 
+            alt="rhino rush"
+            class="blueprint-image">
+        <p>To make the rush feel juicier, I added an FOV increase when the rhino rushed, and that logic is handled here:</p>
+        <img src="../../assets/photos/blueprints/animalabduction/rhinofov.png" 
+            alt="rhino FOV increase and decrease"
+            class="blueprint-image">
+        <p>Part of this logic did need to be handled in event tick, pictured here:</p>
+        <img src="../../assets/photos/blueprints/animalabduction/rhinotick.png" 
+            alt="rhino event tick"
+            class="blueprint-image">
+        <p>This logic also added a decrease in control over the rotation of the rhino while rushing.</p>        
+        <br/>
+        <p>Then I needed to allow for the player stop the rhino from rushing if needed. That logic is here:</p>
+        <img src="../../assets/photos/blueprints/animalabduction/rhinobreak.png" 
+            alt="rhino break"
+            class="blueprint-image">
+        <p>Additionally, we wanted the controller to rumble whenever the rhino takes a step. Since the animation isn't in yet, I made a placeholder event to create those rumbles.</p>
+        <img src="../../assets/photos/blueprints/animalabduction/rhinorumble.png" 
+            alt="rhino controller rumble"
+            class="blueprint-image">
+        <p>Then, all this left was adding the logic for the ability to be called in the first place. Pictured below is the gameplay ability that allows the player to change into the rhino character:</p>
+        <img src="../../assets/photos/blueprints/animalabduction/rhinogameplayability.png" 
+            alt="rhino gameplay ability"
+            class="blueprint-image">
+        <p>Lastly, the rhino needed to be set up both to be cancelled after a certain amount of time, or when the player chooses to. That logic is set up both in the Begin Play event, and in an enhanced input event call.</p>
+        <img src="../../assets/photos/blueprints/animalabduction/rhinobegin.png" 
+            alt="rhino begin play"
+            class="blueprint-image">
+        <img src="../../assets/photos/blueprints/animalabduction/rhinocancel.png" 
+            alt="rhino cancel ability"
+            class="blueprint-image">
+        <p>And this is what the rhino plays like!</p>
+        <img src="../../assets/photos/blueprints/animalabduction/rhino.gif" 
+            alt="rhino gif"
+            class="blueprint-image">
+        <p>Next steps for the rhino involve creating the ability for the rhino to crash
+             through objects and enemies, destroying them. Additionally, the visuals 
+             for the rhino will be replaced with permanent models and animations rather 
+             than keeping the current placeholders.</p>
     </section>
+
     <!-- Pick-Uppable VFX -->
 
     <section class="blueprint-item" id="pick-ups">
