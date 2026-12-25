@@ -7,7 +7,7 @@
 		<header class="site-header">
 			<nav class="nav-links">
 				<a href="${rootPrefix || "/"}">
-					<img src="${rootPrefix}assets/photos/favicon.png" alt="" class="nav-favicon">
+					<img src="${rootPrefix}assets/photos/favicon.png" alt="" class="nav-favicon" style="max-width: 200px; max-height: 200px; width: auto; height: auto;">
 					<span class="my-name">Savannah Balistreri</span><br>
 					Gameplay Programmer and Technical Producer
 				</a>
