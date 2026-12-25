@@ -10,6 +10,7 @@
 					<img src="${rootPrefix}assets/photos/favicon.png" alt="" class="nav-favicon" style="max-width: 48px; max-height: 48px; width: auto; height: auto;">
 					<span class="brand-text">
 						<span class="my-name">Savannah Balistreri</span>
+						<br/>
 						<span class="my-title">Gameplay Programmer and Technical Producer</span>
 					</span>
 				</a>
