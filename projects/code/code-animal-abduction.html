@@ -30,7 +30,7 @@
             </button>
 
             <button class="top-button blueprint-button" data-blueprint="pick-ups">
-                Pick-Uppable VFX
+                Commanding Paths
             </button>
 
         </div>
@@ -42,6 +42,10 @@
 
     <section class="blueprint-item active" id="animal-abilities">
         <h2>Animal Abilities and the Gameplay Ability System</h2>
+        <img src="../../assets/photos/blueprints/animalabduction/rhino.gif" 
+            alt="rhino gif"
+            class="blueprint-image">
+        <br/>
 
         <p>In order to set up our Animal Abilities, first, we needed to add the Gameplay Ability Sytem, or GAS, to our project. I started with our player attribute set.</p>
 
@@ -127,9 +131,33 @@
     <!-- Pick-Uppable VFX -->
 
     <section class="blueprint-item" id="pick-ups">
-        <h2>Pick-Uppable VFX</h2>
-
-
+        <h2>Commanding Paths</h2>
+        <img src="../../assets/photos/blueprints/animalabduction/pathvfx.gif" 
+            alt="path vfx"
+            class="blueprint-image">
+        <br/>
+        <p>When the monkeys pick up an object, we wanted it to be very clear to the player that they could command the monkeys to move the object. 
+            To achieve this, I created a blueprint to handle the creation of a visual path, as well as a wireframe copy of an item. The logic to create this is handled through a callable event named "Set Spline."</p>
+        <img src="../../assets/photos/blueprints/animalabduction/setspline.png" 
+            alt="set spline event"
+            class="blueprint-image">
+        <p>This event uses "Find path to location synchronously" to get the path the object would take, and use that path to make a spline. This spline is then converted into a spline mesh using the "Create Mesh" function below.</p>    
+        <img src="../../assets/photos/blueprints/animalabduction/createmesh.png" 
+            alt="create mesh function"
+            class="blueprint-image">
+        <p>Then, using these points, we create a wireframe copy of the commanded object at the last point on that spline. The logic handling the copying, as well as the placement of the object is in an event called "Wireframe Copy."</p>
+        <img src="../../assets/photos/blueprints/animalabduction/wireframecopy.png" 
+            alt="wireframe copy event"
+            class="blueprint-image">
+        <p>Lastly, I added an event that deletes the spline, the spline mesh, and the wireframe copy, called "Clear Spline."</p>
+        <img src="../../assets/photos/blueprints/animalabduction/clearspline.png" 
+            alt="clear spline event"
+            class="blueprint-image">
+        <p>Putting all of this together, we get this in gameplay:</p>
+        <img src="../../assets/photos/blueprints/animalabduction/pathvfx.gif" 
+            alt="path vfx"
+            class="blueprint-image">
+        <p>The next steps include removing the breaks between spline segments so the path appears to be one, continuous line, and changing the color of the wireframe copy to match the outlines on the pick-uppable rocks.</p>
     </section>
 
     <div id="imageModal" class="image-modal">
