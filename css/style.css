@@ -512,3 +512,77 @@ iframe {
 
 .prev { left: 15px; }
 .next { right: 15px; }
+
+.site-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1.5rem;
+	background-color: #fff6c7;
+	padding: 1rem 1.5rem;
+	margin-bottom: 2rem;
+	border-radius: 16px;
+}
+
+.brand-link {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 0.75rem;
+	text-decoration: none;
+	color: #436343;
+}
+
+.nav-favicon {
+	width: 48px;
+	height: 48px;
+	object-fit: cover;
+	display: block;
+	flex-shrink: 0;
+}
+
+.brand-text {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+}
+
+.brand-text .my-name {
+	display: block;
+	font-size: 1.35rem;
+	font-weight: bold;
+	line-height: 1.2;
+	color: #436343;
+}
+
+.brand-text .my-title {
+	display: block;
+	font-size: 0.9rem;
+	font-weight: normal;
+	line-height: 1.3;
+	color: #436343;
+}
+
+.nav-links {
+	display: flex;
+	flex-direction: row;
+	gap: 1.25rem;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+}
+
+.nav-links a {
+	color: #436343;
+	text-decoration: none;
+	font-weight: bold;
+	font-size: 1rem;
+	line-height: 1.2;
+}
+
+.brand-link:hover .my-name,
+.brand-link:hover .my-title,
+.nav-links a:hover,
+nav a:hover {
+	color: #669666;
+}
